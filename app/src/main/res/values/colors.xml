@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#05070D</color>
+    <color name="surface">#0D1220</color>
+    <color name="neon">#00E5FF</color>
+    <color name="neon_blue">#2979FF</color>
+    <color name="neon_dim">#3300E5FF</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#8FA3C7</color>
+    <color name="ok">#00E676</color>
+    <color name="warn">#FFC400</color>
+    <color name="danger">#FF1744</color>
+    <color name="ic_launcher_background">#05070D</color>
+</resources>
