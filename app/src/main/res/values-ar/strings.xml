@@ -20,7 +20,7 @@
     <string name="storage_settings">إعدادات التخزين</string>
     <string name="protected_apps">التطبيقات المحمية</string>
     <string name="protected_empty">لا توجد تطبيقات مثبتة.</string>
-    <string name="overlay_monitor">المراقب العائم (رام · معالج · حرارة)</string>
+    <string name="overlay_monitor">مساعد الألعاب (المراقب العائم)</string>
     <string name="overlay_permission_title">إذن مطلوب</string>
     <string name="overlay_permission_msg">فعّل \"العرض فوق التطبيقات الأخرى\" ليظهر المراقب العائم فوق اللعبة.</string>
     <string name="usage_access_title">الوصول للاستخدام (اختياري)</string>
@@ -87,10 +87,24 @@
     <string name="network_disclaimer">هذه الاختبارات تقيس اتصالك فقط. لا يستطيع أي تطبيق تجاوز قيود مزوّد الخدمة أو ضمان خفض الـ Ping.</string>
     <string name="notif_channel">المراقب العائم</string>
     <string name="notif_title">Game Booster PRO</string>
-    <string name="notif_text">المراقب العائم يعمل</string>
+    <string name="notif_text">مساعد الألعاب يعمل</string>
     <string name="notif_stop">إيقاف</string>
-    <string name="ov_ram">الرام %1$d%%</string>
+    <string name="ov_ram">الرام &#x200E;%1$d%%&#x200E;</string>
     <string name="ov_cpu">المعالج %1$s</string>
     <string name="ov_temp">الحرارة %1$s</string>
     <string name="ov_fps">الشاشة %1$d إطار/ث</string>
+    <string name="assistant_desc">يظهر عند فتح لعبة ثم ينسحب إلى حافة الشاشة. اضغط على اللسان الجانبي لتوسيعه، واسحبه إلى أي جهة.</string>
+    <string name="assistant_usage_msg">بدون إذن الوصول للاستخدام لا يستطيع المراقب معرفة وقت فتح اللعبة، فيبقى على الشاشة كلسان صغير جانبي. امنح الإذن للإظهار والإخفاء التلقائي.</string>
+    <string name="setup_title">الإعداد والأذونات</string>
+    <string name="setup_overlay">العرض فوق التطبيقات الأخرى</string>
+    <string name="setup_usage">الوصول للاستخدام (اكتشاف الألعاب تلقائياً)</string>
+    <string name="setup_notif">الإشعارات</string>
+    <string name="device_info">%1$s · أندرويد %2$s (API %3$d) · %4$d أنوية · رام %5$s</string>
+    <string name="lifetime_stats">عدد مرات التسريع: %1$d · إجمالي الرام المحرَّر: %2$s</string>
+    <string name="ov_title">GAME BOOSTER</string>
+    <string name="ov_boost">تسريع</string>
+    <string name="ov_boost_done">تم تحرير %1$s</string>
+    <string name="ov_handle_desc">مراقب اللعبة</string>
+    <string name="tile_label">تسريع</string>
+    <string name="tile_done">تم التسريع · تحرير %1$s</string>
 </resources>

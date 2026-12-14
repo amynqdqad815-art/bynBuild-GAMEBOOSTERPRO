@@ -20,7 +20,7 @@
     <string name="storage_settings">Storage settings</string>
     <string name="protected_apps">Protected apps</string>
     <string name="protected_empty">No installed apps found.</string>
-    <string name="overlay_monitor">Floating monitor (RAM · CPU · Temp)</string>
+    <string name="overlay_monitor">Game assistant (floating monitor)</string>
     <string name="overlay_permission_title">Permission needed</string>
     <string name="overlay_permission_msg">Allow \"Display over other apps\" so the floating monitor can appear above your game.</string>
     <string name="usage_access_title">Usage access (optional)</string>
@@ -87,10 +87,24 @@
     <string name="network_disclaimer">These tests only measure your connection. No app can bypass your provider\'s limits or guarantee a lower ping.</string>
     <string name="notif_channel">Floating monitor</string>
     <string name="notif_title">Game Booster PRO</string>
-    <string name="notif_text">Floating monitor is running</string>
+    <string name="notif_text">Game assistant is active</string>
     <string name="notif_stop">Stop</string>
     <string name="ov_ram">RAM %1$d%%</string>
     <string name="ov_cpu">CPU %1$s</string>
     <string name="ov_temp">TEMP %1$s</string>
     <string name="ov_fps">Screen %1$d FPS</string>
+    <string name="assistant_desc">Appears when you open a game, then tucks to the screen edge. Tap the edge tab to expand it; drag it to any side.</string>
+    <string name="assistant_usage_msg">Without Usage access the monitor cannot tell when a game opens, so it stays on screen as a small edge tab. Grant Usage access for automatic show and hide.</string>
+    <string name="setup_title">Setup and permissions</string>
+    <string name="setup_overlay">Display over other apps</string>
+    <string name="setup_usage">Usage access (auto-detect games)</string>
+    <string name="setup_notif">Notifications</string>
+    <string name="device_info">%1$s · Android %2$s (API %3$d) · %4$d cores · %5$s RAM</string>
+    <string name="lifetime_stats">Boosts so far: %1$d · Total RAM freed: %2$s</string>
+    <string name="ov_title">GAME BOOSTER</string>
+    <string name="ov_boost">BOOST</string>
+    <string name="ov_boost_done">Freed %1$s</string>
+    <string name="ov_handle_desc">Game monitor</string>
+    <string name="tile_label">Boost</string>
+    <string name="tile_done">Boost done · %1$s freed</string>
 </resources>

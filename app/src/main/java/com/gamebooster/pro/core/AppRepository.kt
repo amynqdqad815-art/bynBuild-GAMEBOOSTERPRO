@@ -35,6 +35,13 @@ class AppRepository(private val ctx: Context) {
         return (ai.flags and ApplicationInfo.FLAG_IS_GAME) != 0
     }
 
+    /** Package names of apps detected as games (or marked manually). Lightweight: no icons loaded. */
+    fun gamePackages(manual: Set<String>): Set<String> = launchables()
+        .mapNotNull { it.activityInfo?.applicationInfo }
+        .filter { it.packageName != ctx.packageName && (autoGame(it) || it.packageName in manual) }
+        .map { it.packageName }
+        .toSet()
+
     fun loadApps(showAll: Boolean, manual: Set<String>): List<AppEntry> {
         val out = LinkedHashMap<String, AppEntry>()
         for (ri in launchables()) {

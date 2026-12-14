@@ -11,6 +11,8 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.text.format.Formatter
+import android.view.HapticFeedbackConstants
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -43,7 +45,7 @@ class MainActivity : AppCompatActivity() {
     private var syncingSwitch = false
 
     private val notifPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { refreshSetup() }
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -68,6 +70,7 @@ class MainActivity : AppCompatActivity() {
         b.boostButton.label = getString(R.string.boost_now)
         b.tvCpuNote.setText(R.string.cpu_note)
         b.tvLimitsBody.setText(R.string.limits_body)
+        b.tvDeviceInfo.text = deviceInfo()
         setupListeners()
         selectMode(Prefs.getMode(this))
     }
@@ -80,8 +83,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        refreshSetup()
+        refreshLifetime()
+        val canDraw = Settings.canDrawOverlays(this)
+        if (Prefs.assistant(this) && canDraw && !OverlayService.running) OverlayService.start(this)
         syncingSwitch = true
-        b.switchOverlay.isChecked = OverlayService.running
+        b.switchOverlay.isChecked = Prefs.assistant(this) && canDraw
         syncingSwitch = false
     }
 
@@ -93,6 +100,26 @@ class MainActivity : AppCompatActivity() {
 
     @Suppress("DEPRECATION")
     private fun refreshRate(): Float = windowManager.defaultDisplay.refreshRate
+
+    private fun deviceInfo(): String {
+        val name = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
+        return getString(
+            R.string.device_info,
+            name,
+            Build.VERSION.RELEASE,
+            Build.VERSION.SDK_INT,
+            Runtime.getRuntime().availableProcessors(),
+            Formatter.formatShortFileSize(this, monitor.ram().totalBytes)
+        )
+    }
+
+    private fun openSafely(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private fun setupListeners() {
         b.chipPerformance.setOnClickListener { selectMode(BoostMode.PERFORMANCE) }
@@ -108,13 +135,7 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.clean_result, Formatter.formatShortFileSize(this@MainActivity, freed))
             }
         }
-        b.btnStorage.setOnClickListener {
-            try {
-                startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS))
-            } catch (e: Exception) {
-                Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
-            }
-        }
+        b.btnStorage.setOnClickListener { openSafely(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)) }
         b.btnProtected.setOnClickListener { showProtectedDialog() }
         b.btnLanguage.setOnClickListener {
             val isArabic = resources.configuration.locales[0].language == "ar"
@@ -124,11 +145,45 @@ class MainActivity : AppCompatActivity() {
         }
         b.switchOverlay.setOnCheckedChangeListener { _, on ->
             if (syncingSwitch) return@setOnCheckedChangeListener
-            if (on) enableOverlay() else OverlayService.stop(this)
+            if (on) {
+                enableAssistant()
+            } else {
+                Prefs.setAssistant(this, false)
+                OverlayService.stop(this)
+            }
+        }
+        b.rowOverlayPerm.setOnClickListener {
+            openSafely(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        }
+        b.rowUsagePerm.setOnClickListener { openSafely(UsageAccess.settingsIntent()) }
+        b.rowNotifPerm.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
-    private fun enableOverlay() {
+    private fun notificationsGranted(): Boolean =
+        Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    private fun refreshSetup() {
+        setRow(b.rowOverlayPerm, Settings.canDrawOverlays(this))
+        setRow(b.rowUsagePerm, UsageAccess.granted(this))
+        setRow(b.rowNotifPerm, notificationsGranted())
+    }
+
+    private fun setRow(tv: TextView, ok: Boolean) {
+        tv.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, if (ok) R.drawable.ic_ok else R.drawable.ic_warn, 0)
+    }
+
+    private fun refreshLifetime() {
+        val n = Prefs.boostCount(this)
+        b.tvLifetime.text =
+            if (n == 0) "" else getString(
+                R.string.lifetime_stats, n, Formatter.formatShortFileSize(this, Prefs.totalFreed(this))
+            )
+    }
+
+    private fun enableAssistant() {
         if (!Settings.canDrawOverlays(this)) {
             syncingSwitch = true
             b.switchOverlay.isChecked = false
@@ -137,20 +192,23 @@ class MainActivity : AppCompatActivity() {
                 .setTitle(R.string.overlay_permission_title)
                 .setMessage(R.string.overlay_permission_msg)
                 .setPositiveButton(R.string.open_settings) { _, _ ->
-                    startActivity(
-                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
-                    )
+                    openSafely(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
             return
         }
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
+        if (!notificationsGranted()) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        Prefs.setAssistant(this, true)
         OverlayService.start(this)
+        if (!UsageAccess.granted(this)) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.usage_access_title)
+                .setMessage(R.string.assistant_usage_msg)
+                .setPositiveButton(R.string.open_settings) { _, _ -> openSafely(UsageAccess.settingsIntent()) }
+                .setNegativeButton(R.string.later, null)
+                .show()
+        }
     }
 
     private fun selectMode(mode: BoostMode) {
@@ -172,6 +230,7 @@ class MainActivity : AppCompatActivity() {
         if (boosting) return
         boosting = true
         val mode = Prefs.getMode(this)
+        b.boostButton.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         b.boostButton.label = getString(R.string.boosting)
         b.boostButton.boosting = true
         b.tvBoostStatus.text = ""
@@ -179,6 +238,7 @@ class MainActivity : AppCompatActivity() {
             val r = booster.boost(mode)
             b.boostButton.boosting = false
             b.boostButton.label = getString(R.string.boost_now)
+            b.boostButton.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
             boosting = false
             val sb = StringBuilder(
                 getString(
@@ -192,6 +252,7 @@ class MainActivity : AppCompatActivity() {
             if (mode == BoostMode.BATTERY_SAVER) sb.append("\n").append(getString(R.string.battery_hint))
             b.tvBoostStatus.text = sb
             refreshStats()
+            refreshLifetime()
             if (r.usageAccessMissing && !Prefs.usagePrompted(this@MainActivity)) {
                 Prefs.setUsagePrompted(this@MainActivity)
                 showUsageDialog()
@@ -203,13 +264,7 @@ class MainActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.usage_access_title)
             .setMessage(R.string.usage_access_msg)
-            .setPositiveButton(R.string.open_settings) { _, _ ->
-                try {
-                    startActivity(UsageAccess.settingsIntent())
-                } catch (e: Exception) {
-                    Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
-                }
-            }
+            .setPositiveButton(R.string.open_settings) { _, _ -> openSafely(UsageAccess.settingsIntent()) }
             .setNegativeButton(R.string.later, null)
             .show()
     }

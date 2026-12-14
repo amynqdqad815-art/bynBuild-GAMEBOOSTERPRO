@@ -81,9 +81,11 @@ class Booster(private val ctx: Context) {
             val cache = cleanOwnCache()
             delay(900) // give the system a moment to reclaim memory
             val after = monitor.ram().availBytes
+            val freed = (after - before).coerceAtLeast(0)
+            Prefs.recordBoost(ctx, freed)
             BoostResult(
                 appsTargeted = targets.size,
-                freedBytes = (after - before).coerceAtLeast(0),
+                freedBytes = freed,
                 cacheBytes = cache,
                 usageAccessMissing = mode.sparesRecentApps && recent == null
             )

@@ -24,4 +24,22 @@ object Prefs {
 
     fun usagePrompted(c: Context): Boolean = sp(c).getBoolean("usage_prompted", false)
     fun setUsagePrompted(c: Context) = sp(c).edit().putBoolean("usage_prompted", true).apply()
+
+    // Game assistant (floating monitor) state
+    fun assistant(c: Context): Boolean = sp(c).getBoolean("assistant", false)
+    fun setAssistant(c: Context, v: Boolean) = sp(c).edit().putBoolean("assistant", v).apply()
+    fun overlayRight(c: Context): Boolean = sp(c).getBoolean("ov_right", false)
+    fun setOverlayRight(c: Context, v: Boolean) = sp(c).edit().putBoolean("ov_right", v).apply()
+    fun overlayY(c: Context): Int = sp(c).getInt("ov_y", 220)
+    fun setOverlayY(c: Context, y: Int) = sp(c).edit().putInt("ov_y", y).apply()
+
+    // Lifetime statistics
+    fun boostCount(c: Context): Int = sp(c).getInt("boost_count", 0)
+    fun totalFreed(c: Context): Long = sp(c).getLong("total_freed", 0L)
+    fun recordBoost(c: Context, freed: Long) {
+        sp(c).edit()
+            .putInt("boost_count", boostCount(c) + 1)
+            .putLong("total_freed", totalFreed(c) + freed)
+            .apply()
+    }
 }

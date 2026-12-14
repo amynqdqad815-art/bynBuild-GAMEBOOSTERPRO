@@ -52,6 +52,14 @@
                 android:textColor="@color/neon" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/tvDeviceInfo"
+            style="@style/GbpText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textSize="11sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -128,6 +136,15 @@
             android:gravity="center"
             android:textColor="@color/text_primary"
             android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvLifetime"
+            style="@style/GbpText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textSize="11sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -235,17 +252,80 @@
             android:drawableStart="@drawable/ic_shield"
             android:text="@string/protected_apps" />
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/switchOverlay"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_card"
-            android:minHeight="56dp"
-            android:padding="14dp"
-            android:text="@string/overlay_monitor"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp" />
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchOverlay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="40dp"
+                android:text="@string/overlay_monitor"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvAssistantDesc"
+                style="@style/GbpText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/assistant_desc" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/tvSetupTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="6dp"
+                android:text="@string/setup_title"
+                android:textColor="@color/neon"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/rowOverlayPerm"
+                style="@style/GbpTile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:minHeight="48dp"
+                android:text="@string/setup_overlay"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/rowUsagePerm"
+                style="@style/GbpTile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:minHeight="48dp"
+                android:text="@string/setup_usage"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/rowNotifPerm"
+                style="@style/GbpTile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:minHeight="48dp"
+                android:text="@string/setup_notif"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -12,7 +12,8 @@ Android game booster (Kotlin, ViewBinding, Material 3). Arabic + English, no roo
 - BOOST NOW: asks Android to stop background processes of user apps (never system apps, launcher, keyboard, protected apps).
 - Modes: PERFORMANCE, BALANCED (spares recently used apps, needs Usage access), BATTERY SAVER.
 - Games list (auto-detected + manual marking) with BOOST & PLAY.
-- Floating monitor overlay (RAM / CPU / temp / screen FPS).
+- Game assistant: floating monitor appears when a game opens (needs Usage access), shows stats briefly, then tucks into a draggable edge tab; tap to expand, quick BOOST inside. Hides when you leave the game.
+- Setup & permissions card, device info, lifetime boost stats, Quick Settings tile, haptic feedback.
 - Network diagnostics: connection type, Wi-Fi signal, TCP latency, jitter, packet loss.
 - Own-cache cleaning + shortcut to Android Storage settings.
 
