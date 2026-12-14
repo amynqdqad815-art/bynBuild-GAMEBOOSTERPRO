@@ -107,4 +107,6 @@
     <string name="ov_handle_desc">Game monitor</string>
     <string name="tile_label">Boost</string>
     <string name="tile_done">Boost done · %1$s freed</string>
+    <string name="splash_title">GAME BOOSTER ACTIVATED</string>
+    <string name="splash_switch">Boost circle when a game opens</string>
 </resources>

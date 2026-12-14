@@ -33,6 +33,10 @@ object Prefs {
     fun overlayY(c: Context): Int = sp(c).getInt("ov_y", 220)
     fun setOverlayY(c: Context, y: Int) = sp(c).edit().putInt("ov_y", y).apply()
 
+    // Boost circle shown over a game when it opens
+    fun splash(c: Context): Boolean = sp(c).getBoolean("splash", true)
+    fun setSplash(c: Context, v: Boolean) = sp(c).edit().putBoolean("splash", v).apply()
+
     // Lifetime statistics
     fun boostCount(c: Context): Int = sp(c).getInt("boost_count", 0)
     fun totalFreed(c: Context): Long = sp(c).getLong("total_freed", 0L)

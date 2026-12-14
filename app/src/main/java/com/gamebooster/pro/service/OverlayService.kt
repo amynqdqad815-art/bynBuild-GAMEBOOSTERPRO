@@ -1,5 +1,8 @@
 package com.gamebooster.pro.service
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -22,6 +25,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.AccelerateInterpolator
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
@@ -37,6 +41,7 @@ import com.gamebooster.pro.core.Prefs
 import com.gamebooster.pro.core.SystemMonitor
 import com.gamebooster.pro.core.UsageAccess
 import com.gamebooster.pro.core.ltr
+import com.gamebooster.pro.ui.BoostSplashView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,6 +49,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.hypot
+import kotlin.math.min
 
 /**
  * Game assistant. Runs as a foreground service and watches which app is in front (needs Usage access).
@@ -91,6 +97,8 @@ class OverlayService : Service() {
     private var lastStats = 0L
     private var expanded = false
     private var right = false
+    private var splash: BoostSplashView? = null
+    private var splashAnim: ValueAnimator? = null
 
     private val tick = object : Runnable {
         override fun run() {
@@ -150,7 +158,10 @@ class OverlayService : Service() {
             if (fg != null && fg in gamePkgs) {
                 misses = 0
                 currentGame = fg
-                if (root == null) showOverlay()
+                if (root == null) {
+                    showOverlay()
+                    showSplash(fg)
+                }
             } else if (root != null) {
                 misses++
                 if (misses >= 2) hideOverlay() // debounce short system dialogs
@@ -326,6 +337,91 @@ class OverlayService : Service() {
         }
     }
 
+    // ---- boost circle shown over the game when it opens ------------------------------------
+
+    /**
+     * Big glowing circle in the middle of the game screen (touches pass through to the game).
+     * A real boost runs while the counter climbs; once both finish, the circle shrinks and fades away.
+     */
+    @Suppress("DEPRECATION")
+    private fun showSplash(pkg: String?) {
+        if (!Prefs.splash(this) || splash != null) return
+        val size = (320 * resources.displayMetrics.density).toInt()
+        val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        else WindowManager.LayoutParams.TYPE_PHONE
+        val lp = WindowManager.LayoutParams(
+            size, size, type,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        )
+        lp.gravity = Gravity.CENTER
+        val v = BoostSplashView(this)
+        v.title = getString(R.string.splash_title)
+        v.alpha = 0f
+        v.scaleX = 0.6f
+        v.scaleY = 0.6f
+        try {
+            wm.addView(v, lp)
+        } catch (e: Exception) {
+            return
+        }
+        splash = v
+        v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(350).start()
+
+        var animEnded = false
+        var boostDone = false
+        fun maybeFinish() {
+            if (animEnded && boostDone && splash === v) {
+                v.progress = 1f
+                handler.postDelayed({ if (splash === v) exitSplash(v) }, 500)
+            }
+        }
+        val anim = ValueAnimator.ofFloat(0f, 1f)
+        anim.duration = 3200
+        anim.addUpdateListener {
+            val f = it.animatedValue as Float
+            v.progress = if (boostDone) f else min(f, 0.95f)
+        }
+        anim.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                animEnded = true
+                maybeFinish()
+            }
+        })
+        splashAnim = anim
+        anim.start()
+        scope.launch {
+            booster.boost(Prefs.getMode(this@OverlayService), pkg)
+            boostDone = true
+            maybeFinish()
+        }
+    }
+
+    private fun exitSplash(v: View) {
+        v.animate()
+            .alpha(0f).scaleX(0.15f).scaleY(0.15f)
+            .setDuration(700)
+            .setInterpolator(AccelerateInterpolator())
+            .withEndAction { removeSplash() }
+            .start()
+    }
+
+    private fun removeSplash() {
+        splashAnim?.cancel()
+        splashAnim = null
+        splash?.let {
+            it.animate().cancel()
+            try {
+                wm.removeView(it)
+            } catch (e: Exception) {
+                // already removed
+            }
+        }
+        splash = null
+    }
+
     // ---- content -------------------------------------------------------------------------
 
     private fun sev(p: Int?): Int = ContextCompat.getColor(
@@ -417,6 +513,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(tick)
+        removeSplash()
         hideOverlay()
         scope.cancel()
         running = false

@@ -122,6 +122,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        b.switchSplash.isChecked = Prefs.splash(this)
+        b.switchSplash.setOnCheckedChangeListener { _, on -> Prefs.setSplash(this, on) }
         b.chipPerformance.setOnClickListener { selectMode(BoostMode.PERFORMANCE) }
         b.chipBalanced.setOnClickListener { selectMode(BoostMode.BALANCED) }
         b.chipBattery.setOnClickListener { selectMode(BoostMode.BATTERY_SAVER) }

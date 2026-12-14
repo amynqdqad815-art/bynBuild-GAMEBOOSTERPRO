@@ -13,6 +13,7 @@ Android game booster (Kotlin, ViewBinding, Material 3). Arabic + English, no roo
 - Modes: PERFORMANCE, BALANCED (spares recently used apps, needs Usage access), BATTERY SAVER.
 - Games list (auto-detected + manual marking) with BOOST & PLAY.
 - Game assistant: floating monitor appears when a game opens (needs Usage access), shows stats briefly, then tucks into a draggable edge tab; tap to expand, quick BOOST inside. Hides when you leave the game.
+- Boost circle: when a game opens, a big glowing circle (rocket, GAME BOOSTER ACTIVATED, spinning blue/purple rings, particles, 0-100% counter) appears over the game for ~4s while a real boost runs, then shrinks and fades. Can be turned off in the app.
 - Setup & permissions card, device info, lifetime boost stats, Quick Settings tile, haptic feedback.
 - Network diagnostics: connection type, Wi-Fi signal, TCP latency, jitter, packet loss.
 - Own-cache cleaning + shortcut to Android Storage settings.
