@@ -109,4 +109,10 @@
     <string name="tile_done">تم التسريع · تحرير %1$s</string>
     <string name="splash_title">GAME BOOSTER ACTIVATED</string>
     <string name="splash_switch">دائرة التسريع عند فتح لعبة</string>
+    <string name="back">رجوع</string>
+    <string name="brand_main">GAME BOOSTER</string>
+    <string name="brand_tag">PRO</string>
+    <string name="sec_mode">الوضع</string>
+    <string name="sec_tools">الأدوات</string>
+    <string name="sec_assistant">مساعد الألعاب</string>
 </resources>

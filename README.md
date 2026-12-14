@@ -1,5 +1,7 @@
 # GAME BOOSTER PRO
 
+Design v2: calm dark UI (cyan/violet accent), hero RAM ring, metric cards, segmented mode control, redesigned game circle and edge monitor.
+
 Android game booster (Kotlin, ViewBinding, Material 3). Arabic + English, no root, official Android APIs only.
 
 ## Open & build

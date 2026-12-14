@@ -22,6 +22,7 @@ class NetworkActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         b = ActivityNetworkBinding.inflate(layoutInflater)
         setContentView(b.root)
+        b.btnBack.setOnClickListener { finish() }
         tools = NetworkTools(this)
         b.tvTips.setText(R.string.tips_body)
         b.tvDisclaimer.setText(R.string.network_disclaimer)

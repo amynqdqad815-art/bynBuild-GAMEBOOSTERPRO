@@ -10,9 +10,11 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.DecelerateInterpolator
-import kotlin.math.min
 
-/** Animated 270° arc gauge. Colour shifts from neon blue to amber to red as the value rises. */
+/**
+ * Compact metric card: small caption, large value and a thin progress bar that shifts
+ * from cyan to amber to red as the value rises. Draws its own card background.
+ */
 class GaugeView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -25,30 +27,29 @@ class GaugeView @JvmOverloads constructor(
             invalidate()
         }
 
+    private val d = resources.displayMetrics.density
     private var shown = 0f
     private var hasValue = false
     private var text = "--"
     private var animator: ValueAnimator? = null
-    private val oval = RectF()
+    private val rect = RectF()
+    private val bar = RectF()
 
-    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0E1422") }
+    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        color = Color.parseColor("#1B2540")
-    }
-    private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-    }
-    private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
-        textAlign = Paint.Align.CENTER
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        color = Color.parseColor("#1E2742")
     }
     private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#8FA3C7")
-        textAlign = Paint.Align.CENTER
+        color = Color.parseColor("#8B97B5")
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        letterSpacing = 0.1f
     }
+    private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+    }
+    private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1B2440") }
+    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     /** percent: 0..100, or null when the value is unavailable. */
     fun setValue(percent: Float?, label: String) {
@@ -69,9 +70,9 @@ class GaugeView @JvmOverloads constructor(
     }
 
     private fun colorFor(v: Float): Int = when {
-        v < 60f -> Color.parseColor("#00E5FF")
-        v < 85f -> Color.parseColor("#FFC400")
-        else -> Color.parseColor("#FF1744")
+        v < 60f -> Color.parseColor("#19D3FF")
+        v < 85f -> Color.parseColor("#FBBF24")
+        else -> Color.parseColor("#F87171")
     }
 
     override fun onDetachedFromWindow() {
@@ -80,23 +81,42 @@ class GaugeView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val size = min(width, height).toFloat()
-        val stroke = size * 0.09f
-        track.strokeWidth = stroke
-        arc.strokeWidth = stroke
-        val left = (width - size) / 2f + stroke / 2f
-        val top = (height - size) / 2f + stroke / 2f
-        oval.set(left, top, left + size - stroke, top + size - stroke)
-        canvas.drawArc(oval, 135f, 270f, false, track)
-        if (hasValue && shown > 0.5f) {
-            arc.color = colorFor(shown)
-            canvas.drawArc(oval, 135f, 270f * shown / 100f, false, arc)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        borderPaint.strokeWidth = d
+        rect.set(d, d, w - d, h - d)
+        canvas.drawRoundRect(rect, 16f * d, 16f * d, cardPaint)
+        canvas.drawRoundRect(rect, 16f * d, 16f * d, borderPaint)
+
+        val pad = 14f * d
+        val avail = w - 2f * pad
+        val align = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+        val x = if (rtl) w - pad else pad
+        titlePaint.textAlign = align
+        titlePaint.textSize = 10.5f * d
+        canvas.drawText(title.uppercase(), x, pad + 10.5f * d, titlePaint)
+
+        valuePaint.textAlign = align
+        valuePaint.color = if (hasValue) Color.parseColor("#EAF0FF") else Color.parseColor("#5C6788")
+        var size = 22f * d
+        valuePaint.textSize = size
+        val tw = valuePaint.measureText(text)
+        if (tw > avail) {
+            size *= avail / tw
+            valuePaint.textSize = size
         }
-        valuePaint.textSize = size * 0.2f
-        titlePaint.textSize = size * 0.12f
-        val cx = width / 2f
-        val cy = height / 2f
-        canvas.drawText(text, cx, cy + valuePaint.textSize * 0.1f, valuePaint)
-        canvas.drawText(title, cx, cy + valuePaint.textSize * 0.1f + titlePaint.textSize * 1.6f, titlePaint)
+        canvas.drawText(text, x, pad + 10.5f * d + 10f * d + size * 0.8f, valuePaint)
+
+        val barH = 4f * d
+        val top = h - pad - barH
+        bar.set(pad, top, w - pad, top + barH)
+        canvas.drawRoundRect(bar, barH / 2f, barH / 2f, trackPaint)
+        if (hasValue && shown > 0.5f) {
+            val fw = avail * shown / 100f
+            if (rtl) bar.set(w - pad - fw, top, w - pad, top + barH) else bar.set(pad, top, pad + fw, top + barH)
+            barPaint.color = colorFor(shown)
+            canvas.drawRoundRect(bar, barH / 2f, barH / 2f, barPaint)
+        }
     }
 }

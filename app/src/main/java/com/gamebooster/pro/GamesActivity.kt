@@ -31,6 +31,7 @@ class GamesActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         b = ActivityGamesBinding.inflate(layoutInflater)
         setContentView(b.root)
+        b.btnBack.setOnClickListener { finish() }
         repo = AppRepository(this)
         booster = Booster(this)
         b.recycler.layoutManager = LinearLayoutManager(this)

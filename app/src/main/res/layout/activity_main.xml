@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_main"
@@ -11,8 +10,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="20dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="28dp">
 
+        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -25,108 +28,63 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
-                    android:text="@string/app_name"
-                    android:textColor="@color/neon"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="0.06"
+                        android:text="@string/brand_main"
+                        android:textColor="@color/text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_tag"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="0.1"
+                        android:paddingStart="6dp"
+                        android:paddingTop="2dp"
+                        android:paddingEnd="6dp"
+                        android:paddingBottom="2dp"
+                        android:text="@string/brand_tag"
+                        android:textColor="@color/neon"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvDeviceInfo"
                     style="@style/GbpText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/tagline" />
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/btnLanguage"
-                style="@style/GbpChip"
+                style="@style/GbpGhost"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:text="@string/lang_switch"
-                android:textColor="@color/neon" />
+                android:text="@string/lang_switch" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvDeviceInfo"
-            style="@style/GbpText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textSize="11sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal">
-
-            <com.gamebooster.pro.ui.GaugeView
-                android:id="@+id/gaugeRam"
-                android:layout_width="0dp"
-                android:layout_height="110dp"
-                android:layout_margin="4dp"
-                android:layout_weight="1" />
-
-            <com.gamebooster.pro.ui.GaugeView
-                android:id="@+id/gaugeCpu"
-                android:layout_width="0dp"
-                android:layout_height="110dp"
-                android:layout_margin="4dp"
-                android:layout_weight="1" />
-
-            <com.gamebooster.pro.ui.GaugeView
-                android:id="@+id/gaugeTemp"
-                android:layout_width="0dp"
-                android:layout_height="110dp"
-                android:layout_margin="4dp"
-                android:layout_weight="1" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvRamDetail"
-            style="@style/GbpText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center" />
-
-        <TextView
-            android:id="@+id/tvTempLine"
-            style="@style/GbpText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:gravity="center" />
-
-        <TextView
-            android:id="@+id/tvDisplay"
-            style="@style/GbpText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:gravity="center"
-            android:textColor="@color/neon" />
-
-        <TextView
-            android:id="@+id/tvCpuNote"
-            style="@style/GbpText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:alpha="0.7"
-            android:gravity="center"
-            android:textSize="10sp" />
-
+        <!-- Hero -->
         <com.gamebooster.pro.ui.BoostButtonView
             android:id="@+id/boostButton"
             android:layout_width="match_parent"
-            android:layout_height="270dp"
+            android:layout_height="290dp"
+            android:layout_marginTop="8dp"
             android:contentDescription="@string/boost_now" />
 
         <TextView
@@ -144,20 +102,100 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
+            android:textColor="@color/text_tertiary"
             android:textSize="11sp" />
 
+        <!-- Metrics -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:orientation="horizontal">
 
+            <com.gamebooster.pro.ui.GaugeView
+                android:id="@+id/gaugeRam"
+                android:layout_width="0dp"
+                android:layout_height="92dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1" />
+
+            <com.gamebooster.pro.ui.GaugeView
+                android:id="@+id/gaugeCpu"
+                android:layout_width="0dp"
+                android:layout_height="92dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1" />
+
+            <com.gamebooster.pro.ui.GaugeView
+                android:id="@+id/gaugeTemp"
+                android:layout_width="0dp"
+                android:layout_height="92dp"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvRamDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvTempLine"
+                style="@style/GbpText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:id="@+id/tvDisplay"
+                style="@style/GbpText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/neon" />
+
+            <TextView
+                android:id="@+id/tvCpuNote"
+                style="@style/GbpText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textColor="@color/text_tertiary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <!-- Mode -->
+        <TextView
+            style="@style/GbpSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/sec_mode" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_segment"
+            android:orientation="horizontal"
+            android:padding="3dp">
+
             <TextView
                 android:id="@+id/chipPerformance"
                 style="@style/GbpChip"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:text="@string/mode_performance" />
 
@@ -166,8 +204,6 @@
                 style="@style/GbpChip"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:text="@string/mode_balanced" />
 
@@ -176,7 +212,6 @@
                 style="@style/GbpChip"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
                 android:layout_weight="1"
                 android:text="@string/mode_battery" />
         </LinearLayout>
@@ -186,60 +221,67 @@
             style="@style/GbpText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center" />
+            android:layout_marginTop="10dp" />
+
+        <!-- Tools -->
+        <TextView
+            style="@style/GbpSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/sec_tools" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/btnGames"
-                style="@style/GbpTile"
+                style="@style/GbpTileGrid"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
+                android:layout_marginEnd="5dp"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/ic_games"
+                android:drawableTop="@drawable/ic_games"
                 android:text="@string/games" />
 
             <TextView
                 android:id="@+id/btnNetwork"
-                style="@style/GbpTile"
+                style="@style/GbpTileGrid"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/ic_network"
+                android:drawableTop="@drawable/ic_network"
                 android:text="@string/network" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/btnClean"
-                style="@style/GbpTile"
+                style="@style/GbpTileGrid"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
+                android:layout_marginEnd="5dp"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/ic_clean"
+                android:drawableTop="@drawable/ic_clean"
                 android:text="@string/clean_cache" />
 
             <TextView
                 android:id="@+id/btnStorage"
-                style="@style/GbpTile"
+                style="@style/GbpTileGrid"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/ic_clean"
+                android:drawableTop="@drawable/ic_clean"
                 android:text="@string/storage_settings" />
         </LinearLayout>
 
@@ -248,22 +290,31 @@
             style="@style/GbpTile"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:drawableStart="@drawable/ic_shield"
             android:text="@string/protected_apps" />
+
+        <!-- Game assistant -->
+        <TextView
+            style="@style/GbpSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/sec_assistant" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="14dp">
+            android:padding="16dp">
 
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/switchOverlay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
                 android:minHeight="40dp"
                 android:text="@string/overlay_monitor"
                 android:textColor="@color/text_primary"
@@ -277,89 +328,102 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/assistant_desc" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="6dp"
+                android:background="@color/border" />
+
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/switchSplash"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:fontFamily="sans-serif-medium"
                 android:minHeight="40dp"
                 android:text="@string/splash_switch"
                 android:textColor="@color/text_primary"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
         </LinearLayout>
+
+        <!-- Setup -->
+        <TextView
+            android:id="@+id/tvSetupTitle"
+            style="@style/GbpSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/setup_title" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="8dp">
-
-            <TextView
-                android:id="@+id/tvSetupTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="6dp"
-                android:text="@string/setup_title"
-                android:textColor="@color/neon"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
             <TextView
                 android:id="@+id/rowOverlayPerm"
-                style="@style/GbpTile"
+                style="@style/GbpRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:minHeight="48dp"
-                android:text="@string/setup_overlay"
-                android:textSize="13sp" />
+                android:text="@string/setup_overlay" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="14dp"
+                android:background="@color/border" />
 
             <TextView
                 android:id="@+id/rowUsagePerm"
-                style="@style/GbpTile"
+                style="@style/GbpRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:minHeight="48dp"
-                android:text="@string/setup_usage"
-                android:textSize="13sp" />
+                android:text="@string/setup_usage" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="14dp"
+                android:background="@color/border" />
 
             <TextView
                 android:id="@+id/rowNotifPerm"
-                style="@style/GbpTile"
+                style="@style/GbpRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:minHeight="48dp"
-                android:text="@string/setup_notif"
-                android:textSize="13sp" />
+                android:text="@string/setup_notif" />
         </LinearLayout>
 
+        <!-- About & limits (collapsible) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="14dp">
+            android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tvLimitsTitle"
+                style="@style/GbpRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/limits_title"
-                android:textColor="@color/neon"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:drawableEnd="@drawable/ic_expand"
+                android:text="@string/limits_title" />
 
             <TextView
                 android:id="@+id/tvLimitsBody"
                 style="@style/GbpText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:lineSpacingMultiplier="1.15" />
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="14dp" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

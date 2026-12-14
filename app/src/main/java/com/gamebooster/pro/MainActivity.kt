@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.text.format.Formatter
 import android.view.HapticFeedbackConstants
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,6 +71,10 @@ class MainActivity : AppCompatActivity() {
         b.boostButton.label = getString(R.string.boost_now)
         b.tvCpuNote.setText(R.string.cpu_note)
         b.tvLimitsBody.setText(R.string.limits_body)
+        b.tvLimitsBody.visibility = View.GONE
+        b.tvLimitsTitle.setOnClickListener {
+            b.tvLimitsBody.visibility = if (b.tvLimitsBody.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
         b.tvDeviceInfo.text = deviceInfo()
         setupListeners()
         selectMode(Prefs.getMode(this))
@@ -300,6 +305,7 @@ class MainActivity : AppCompatActivity() {
     private fun refreshStats() {
         val ram = monitor.ram()
         b.gaugeRam.setValue(ram.usedPercent.toFloat(), "${ram.usedPercent}%")
+        b.boostButton.level = ram.usedPercent / 100f
         b.tvRamDetail.text = getString(
             R.string.ram_detail,
             Formatter.formatShortFileSize(this, ram.availBytes),
