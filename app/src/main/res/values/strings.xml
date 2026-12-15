@@ -1,6 +1,0 @@
-<resources>
-    <string name="app_name">Gémonville</string>
-    <string name="btn_rewarded">إعلان مكافأة (Rewarded)</string>
-    <string name="btn_interstitial">إعلان بيني (Interstitial)</string>
-    <string name="status_init">جارٍ تهيئة Unity Ads…</string>
-</resources>
