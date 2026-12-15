@@ -15,6 +15,9 @@ import com.unity3d.services.banners.UnityBannerSize
 class UnityAdsManager(context: Context, private val callback: (String) -> Unit) {
     private val appContext = context.applicationContext
     private var initialized = false
+    // SDK 4.x reports readiness through IUnityAdsLoadListener; getPlacementState was removed.
+    private var interstitialLoaded = false
+    private var rewardedLoaded = false
     private var bannerView: BannerView? = null
 
     companion object {
@@ -43,8 +46,10 @@ class UnityAdsManager(context: Context, private val callback: (String) -> Unit) 
     }
 
     private fun loadInterstitial() {
+        interstitialLoaded = false
         UnityAds.load(INTERSTITIAL, object : IUnityAdsLoadListener {
             override fun onUnityAdsAdLoaded(placementId: String) {
+                interstitialLoaded = true
                 Log.d(TAG, "Interstitial loaded")
             }
 
@@ -53,14 +58,17 @@ class UnityAdsManager(context: Context, private val callback: (String) -> Unit) 
                 error: UnityAds.UnityAdsLoadError,
                 message: String
             ) {
+                interstitialLoaded = false
                 Log.e(TAG, "Interstitial load failed: $message")
             }
         })
     }
 
     private fun loadRewarded() {
+        rewardedLoaded = false
         UnityAds.load(REWARDED, object : IUnityAdsLoadListener {
             override fun onUnityAdsAdLoaded(placementId: String) {
+                rewardedLoaded = true
                 Log.d(TAG, "Rewarded loaded")
             }
 
@@ -69,17 +77,19 @@ class UnityAdsManager(context: Context, private val callback: (String) -> Unit) 
                 error: UnityAds.UnityAdsLoadError,
                 message: String
             ) {
+                rewardedLoaded = false
                 Log.e(TAG, "Rewarded load failed: $message")
             }
         })
     }
 
     fun showInterstitial(activity: Activity) {
-        if (!initialized || UnityAds.getPlacementState(INTERSTITIAL) != UnityAds.PlacementState.READY) {
+        if (!initialized || !interstitialLoaded) {
             callback("الإعلان البيني غير جاهز حالياً")
             if (initialized) loadInterstitial()
             return
         }
+        interstitialLoaded = false
         UnityAds.show(activity, INTERSTITIAL, UnityAdsShowOptions(), object : IUnityAdsShowListener {
             override fun onUnityAdsShowFailure(
                 placementId: String,
@@ -104,11 +114,12 @@ class UnityAdsManager(context: Context, private val callback: (String) -> Unit) 
     }
 
     fun showRewarded(activity: Activity, onReward: (() -> Unit)? = null) {
-        if (!initialized || UnityAds.getPlacementState(REWARDED) != UnityAds.PlacementState.READY) {
+        if (!initialized || !rewardedLoaded) {
             callback("إعلان المكافأة غير جاهز حالياً")
             if (initialized) loadRewarded()
             return
         }
+        rewardedLoaded = false
         UnityAds.show(activity, REWARDED, UnityAdsShowOptions(), object : IUnityAdsShowListener {
             override fun onUnityAdsShowFailure(
                 placementId: String,
