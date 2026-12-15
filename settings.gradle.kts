@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "GAME_BOOSTER_PRO"
+rootProject.name = "Gemonville"
 include(":app")
