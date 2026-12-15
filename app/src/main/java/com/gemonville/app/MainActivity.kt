@@ -3,14 +3,19 @@ package com.gemonville.app
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
+import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -19,26 +24,45 @@ import androidx.appcompat.app.AppCompatActivity
 class MainActivity : AppCompatActivity() {
 
     private val handler = Handler(Looper.getMainLooper())
-    private val history = ArrayList<Float>()
+    private val fpsHistory = ArrayList<Float>()
     private val fps = FpsMeter()
     private var boosting = false
+    private var pinging = false
+    private var lastPing = 0L
     private var pulse: ObjectAnimator? = null
 
-    private lateinit var boostButton: FrameLayout
-    private lateinit var boostText: TextView
-    private lateinit var statusText: TextView
-    private lateinit var ramBar: ProgressBar
-    private lateinit var ramText: TextView
-    private lateinit var ramDetail: TextView
-    private lateinit var gamesCount: TextView
-    private lateinit var fpsText: TextView
-    private lateinit var graph: GraphView
-    private lateinit var deviceText: TextView
-    private lateinit var cpuText: TextView
-    private lateinit var reportCard: View
-    private lateinit var reportText: TextView
-    private lateinit var btnOverlay: TextView
-    private lateinit var bannerContainer: FrameLayout
+    private val boostButton by lazy { findViewById<FrameLayout>(R.id.boostButton) }
+    private val boostText by lazy { findViewById<TextView>(R.id.boostText) }
+    private val statusText by lazy { findViewById<TextView>(R.id.statusText) }
+    private val pingValue by lazy { findViewById<TextView>(R.id.pingValue) }
+    private val pingBar by lazy { findViewById<ProgressBar>(R.id.pingBar) }
+    private val pingStatus by lazy { findViewById<TextView>(R.id.pingStatus) }
+    private val fpsValue by lazy { findViewById<TextView>(R.id.fpsValue) }
+    private val fpsStatus by lazy { findViewById<TextView>(R.id.fpsStatus) }
+    private val graph by lazy { findViewById<GraphView>(R.id.graph) }
+    private val gaugeRam by lazy { findViewById<ArcGaugeView>(R.id.gaugeRam) }
+    private val ramGb by lazy { findViewById<TextView>(R.id.ramGb) }
+    private val cpuValue by lazy { findViewById<TextView>(R.id.cpuValue) }
+    private val cpuSub by lazy { findViewById<TextView>(R.id.cpuSub) }
+    private val batValue by lazy { findViewById<TextView>(R.id.batValue) }
+    private val batSub by lazy { findViewById<TextView>(R.id.batSub) }
+    private val tempValue by lazy { findViewById<TextView>(R.id.tempValue) }
+    private val tempSub by lazy { findViewById<TextView>(R.id.tempSub) }
+    private val gamesTitle by lazy { findViewById<TextView>(R.id.gamesTitle) }
+    private val gamesRow by lazy { findViewById<LinearLayout>(R.id.gamesRow) }
+    private val dndState by lazy { findViewById<TextView>(R.id.dndState) }
+    private val vpnState by lazy { findViewById<TextView>(R.id.vpnState) }
+    private val overlayState by lazy { findViewById<TextView>(R.id.overlayState) }
+    private val reportCard by lazy { findViewById<View>(R.id.reportCard) }
+    private val reportText by lazy { findViewById<TextView>(R.id.reportText) }
+    private val bannerContainer by lazy { findViewById<FrameLayout>(R.id.bannerContainer) }
+    private val modeViews by lazy {
+        listOf(
+            findViewById<TextView>(R.id.modeSaver),
+            findViewById<TextView>(R.id.modeBalanced),
+            findViewById<TextView>(R.id.modePerf)
+        )
+    }
 
     private val tick = object : Runnable {
         override fun run() {
@@ -51,42 +75,44 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        boostButton = findViewById(R.id.boostButton)
-        boostText = findViewById(R.id.boostText)
-        statusText = findViewById(R.id.statusText)
-        ramBar = findViewById(R.id.ramBar)
-        ramText = findViewById(R.id.ramText)
-        ramDetail = findViewById(R.id.ramDetail)
-        gamesCount = findViewById(R.id.gamesCount)
-        fpsText = findViewById(R.id.fpsText)
-        graph = findViewById(R.id.graph)
-        deviceText = findViewById(R.id.deviceText)
-        cpuText = findViewById(R.id.cpuText)
-        reportCard = findViewById(R.id.reportCard)
-        reportText = findViewById(R.id.reportText)
-        btnOverlay = findViewById(R.id.btnOverlay)
-        bannerContainer = findViewById(R.id.bannerContainer)
+        click(R.id.btnMenu) { startActivity(Intent(this, GamesActivity::class.java)) }
+        click(R.id.btnSettings) { startActivity(Intent(this, SettingsActivity::class.java)) }
+        click(R.id.btnViewAll) { startActivity(Intent(this, GamesActivity::class.java)) }
+        click(R.id.boostButton) { doBoost() }
+        click(R.id.readyBoost) { doBoost() }
 
-        findViewById<View>(R.id.btnSettings).setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
+        click(R.id.tileBoost) { doBoost() }
+        click(R.id.tileLag) {
+            Toast.makeText(this, R.string.testing, Toast.LENGTH_SHORT).show()
+            lastPing = 0L
+            refresh()
         }
-        findViewById<View>(R.id.btnGames).setOnClickListener {
-            startActivity(Intent(this, GamesActivity::class.java))
+        click(R.id.tileTemp) {
+            val b = SystemMonitor.battery(this)
+            Toast.makeText(this, getString(R.string.temp_toast_fmt, b.tempC), Toast.LENGTH_LONG).show()
         }
-        findViewById<View>(R.id.btnNetwork).setOnClickListener {
-            startActivity(Intent(this, NetworkActivity::class.java))
-        }
-        btnOverlay.setOnClickListener { toggleOverlay() }
-        boostButton.setOnClickListener { doBoost() }
+        click(R.id.tileNet) { startActivity(Intent(this, NetworkActivity::class.java)) }
 
-        deviceText.text = SystemMonitor.deviceInfo(this)
-        cpuText.text = SystemMonitor.cpuInfo(this)
+        click(R.id.toolDnd) { toggleDnd() }
+        click(R.id.toolClean) { doBoost() }
+        click(R.id.toolVpn) { startActivity(Intent(this, VpnActivity::class.java)) }
+        click(R.id.toolOverlay) { toggleOverlay() }
+        click(R.id.toolSettings) { startActivity(Intent(this, SettingsActivity::class.java)) }
+
+        val intervals = longArrayOf(5000L, 2000L, 1000L)
+        modeViews.forEachIndexed { i, v ->
+            v.setOnClickListener {
+                Prefs.setInterval(this, intervals[i])
+                updateModes()
+            }
+        }
+
         statusText.setText(R.string.status_ready)
 
         pulse = ObjectAnimator.ofPropertyValuesHolder(
             boostButton,
-            PropertyValuesHolder.ofFloat("scaleX", 1f, 1.06f),
-            PropertyValuesHolder.ofFloat("scaleY", 1f, 1.06f)
+            PropertyValuesHolder.ofFloat("scaleX", 1f, 1.05f),
+            PropertyValuesHolder.ofFloat("scaleY", 1f, 1.05f)
         ).apply {
             duration = 900
             repeatMode = ValueAnimator.REVERSE
@@ -106,12 +132,17 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun click(id: Int, action: () -> Unit) {
+        findViewById<View>(id).setOnClickListener { action() }
+    }
+
     override fun onResume() {
         super.onResume()
         fps.start()
         handler.post(tick)
-        gamesCount.text = getString(R.string.games_installed_fmt, GameRepository(this).detect().size)
-        updateOverlayButton()
+        buildGames()
+        updateModes()
+        updateToolStates()
     }
 
     override fun onPause() {
@@ -126,26 +157,98 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    // ===== تحديث مباشر =====
     private fun refresh() {
         val ram = SystemMonitor.ram(this)
-        ramBar.progress = ram.usedPercent
-        ramText.text = getString(R.string.ram_fmt, ram.usedPercent)
-        ramDetail.text = getString(
-            R.string.ram_detail_fmt,
-            SystemMonitor.fmt(ram.used), SystemMonitor.fmt(ram.avail), SystemMonitor.fmt(ram.total)
+        gaugeRam.set(ram.usedPercent, "${ram.usedPercent}%")
+        ramGb.text = "${SystemMonitor.fmt(ram.used)} / ${SystemMonitor.fmt(ram.total)}"
+
+        cpuValue.text = getString(R.string.cpu_cores_fmt, Runtime.getRuntime().availableProcessors())
+        cpuSub.text = SystemMonitor.cpuFreq()
+
+        val bat = SystemMonitor.battery(this)
+        batValue.text = "${bat.percent}%"
+        batSub.setText(
+            when {
+                bat.charging -> R.string.bat_charging
+                bat.percent < 20 -> R.string.bat_low
+                else -> R.string.bat_good
+            }
         )
-        history.add(ram.usedPercent.toFloat())
-        while (history.size > 60) history.removeAt(0)
-        graph.setData(history)
-        fpsText.text = getString(R.string.fps_app_fmt, fps.fps)
-        cpuText.text = SystemMonitor.cpuInfo(this)
+        tempValue.text = String.format(java.util.Locale.US, "%.0f°C", bat.tempC)
+        tempSub.setText(
+            when {
+                bat.tempC < 38f -> R.string.temp_normal
+                bat.tempC < 43f -> R.string.temp_warm
+                else -> R.string.temp_hot
+            }
+        )
+
+        val f = fps.fps
+        fpsValue.text = f.toString()
+        fpsStatus.setText(if (f >= 50) R.string.fps_stable else R.string.fps_low)
+        fpsHistory.add(minOf(f, 120) / 120f * 100f)
+        while (fpsHistory.size > 60) fpsHistory.removeAt(0)
+        graph.setData(fpsHistory)
+
+        val now = SystemClock.elapsedRealtime()
+        if (!pinging && now - lastPing > 5000) {
+            pinging = true
+            lastPing = now
+            Thread {
+                val ms = NetworkTester.pingOnce()
+                runOnUiThread {
+                    pinging = false
+                    showPing(ms)
+                }
+            }.start()
+        }
     }
 
+    private fun showPing(ms: Long?) {
+        if (ms == null) {
+            pingValue.text = "— ms"
+            pingBar.progress = 0
+            pingStatus.setText(R.string.net_none)
+        } else {
+            pingValue.text = "$ms ms"
+            pingBar.progress = (100 - minOf(ms, 200L) / 2).toInt()
+            pingStatus.setText(if (ms < 80) R.string.net_stable else R.string.net_high)
+        }
+    }
+
+    // ===== الألعاب =====
+    private fun buildGames() {
+        val games = GameRepository(this).detect()
+        gamesTitle.text = getString(R.string.games_row_title_fmt, games.size)
+        gamesRow.removeAllViews()
+        for (g in games.take(4)) {
+            val v = layoutInflater.inflate(R.layout.item_game_mini, gamesRow, false)
+            try {
+                v.findViewById<ImageView>(R.id.miniIcon).setImageDrawable(packageManager.getApplicationIcon(g.pkg))
+            } catch (e: Exception) { }
+            v.findViewById<TextView>(R.id.miniName).text = g.name
+            v.setOnClickListener { launch(g) }
+            v.findViewById<View>(R.id.miniPlay).setOnClickListener { launch(g) }
+            gamesRow.addView(v)
+        }
+        val add = layoutInflater.inflate(R.layout.item_add_mini, gamesRow, false)
+        add.setOnClickListener { startActivity(Intent(this, GamesActivity::class.java)) }
+        gamesRow.addView(add)
+    }
+
+    private fun launch(g: Game) {
+        val i = packageManager.getLaunchIntentForPackage(g.pkg)
+        if (i != null) startActivity(i)
+        else Toast.makeText(this, R.string.cannot_launch, Toast.LENGTH_SHORT).show()
+    }
+
+    // ===== Boost =====
     private fun doBoost() {
         if (boosting) return
         boosting = true
         statusText.setText(R.string.status_boosting)
-        boostText.setText(R.string.boosting)
+        boostText.text = "…"
         val blink = ObjectAnimator.ofFloat(boostText, "alpha", 1f, 0.3f).apply {
             duration = 500
             repeatMode = ValueAnimator.REVERSE
@@ -159,7 +262,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 blink.cancel()
                 boostText.alpha = 1f
-                boostText.setText(R.string.boost)
+                boostText.setText(R.string.boost_title)
                 statusText.setText(R.string.status_done)
                 boosting = false
                 reportCard.visibility = View.VISIBLE
@@ -169,13 +272,28 @@ class MainActivity : AppCompatActivity() {
                     SystemMonitor.fmt(r.freed), r.scanned, r.cleaned
                 )
                 refresh()
-                // إعلان بيني كل 3 عمليات Boost فقط
                 val p = Prefs.of(this)
                 val n = p.getInt("boostCount", 0) + 1
                 p.edit().putInt("boostCount", n).apply()
                 if (n % 3 == 0) AdsManager.showInterstitial(this)
             }
         }.start()
+    }
+
+    // ===== الأدوات =====
+    private fun toggleDnd() {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!nm.isNotificationPolicyAccessGranted) {
+            Toast.makeText(this, R.string.dnd_need, Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+            return
+        }
+        val on = nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+        nm.setInterruptionFilter(
+            if (on) NotificationManager.INTERRUPTION_FILTER_ALL
+            else NotificationManager.INTERRUPTION_FILTER_PRIORITY
+        )
+        handler.postDelayed({ updateToolStates() }, 300)
     }
 
     private fun toggleOverlay() {
@@ -189,10 +307,26 @@ class MainActivity : AppCompatActivity() {
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
             )
         }
-        handler.postDelayed({ updateOverlayButton() }, 500)
+        handler.postDelayed({ updateToolStates() }, 500)
     }
 
-    private fun updateOverlayButton() {
-        btnOverlay.setText(if (OverlayService.running) R.string.btn_overlay_off else R.string.btn_overlay_on)
+    private fun updateToolStates() {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val dndOn = nm.isNotificationPolicyAccessGranted &&
+            nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+        dndState.setText(if (dndOn) R.string.state_on else R.string.state_off)
+        overlayState.setText(if (OverlayService.running) R.string.state_on else R.string.state_off)
+        vpnState.setText(if (VpnActivity.isVpnActive(this)) R.string.state_on else R.string.state_off)
+    }
+
+    private fun updateModes() {
+        val sel = when (Prefs.interval(this)) {
+            5000L -> 0
+            1000L -> 2
+            else -> 1
+        }
+        modeViews.forEachIndexed { i, v ->
+            v.setBackgroundResource(if (i == sel) R.drawable.bg_tab_sel else R.drawable.bg_tab)
+        }
     }
 }

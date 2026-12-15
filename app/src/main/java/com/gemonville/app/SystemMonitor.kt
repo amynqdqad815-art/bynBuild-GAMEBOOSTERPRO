@@ -2,6 +2,9 @@ package com.gemonville.app
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.view.Display
@@ -43,7 +46,7 @@ object SystemMonitor {
             fmt(ram(ctx).total)
         )
 
-    private fun cpuFreq(): String = try {
+    fun cpuFreq(): String = try {
         val khz = File("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq").readText().trim().toLong()
         "${khz / 1000} MHz"
     } catch (e: Exception) {
@@ -58,4 +61,17 @@ object SystemMonitor {
             Build.SUPPORTED_ABIS.firstOrNull() ?: "?",
             cpuFreq()
         )
+
+    data class Battery(val percent: Int, val tempC: Float, val charging: Boolean)
+
+    fun battery(ctx: Context): Battery {
+        val i = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = i?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val temp = (i?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10f
+        val st = i?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val charging = st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL
+        val pct = if (level >= 0 && scale > 0) level * 100 / scale else 0
+        return Battery(pct, temp, charging)
+    }
 }

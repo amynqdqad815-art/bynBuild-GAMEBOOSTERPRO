@@ -7,6 +7,20 @@ import java.net.URL
 
 object NetworkTester {
 
+    /** عينة Ping واحدة (زمن اتصال TCP بالملي ثانية) أو null عند الفشل. */
+    fun pingOnce(host: String = "8.8.8.8", port: Int = 53): Long? {
+        val s = Socket()
+        val t = System.nanoTime()
+        return try {
+            s.connect(InetSocketAddress(host, port), 2000)
+            (System.nanoTime() - t) / 1_000_000
+        } catch (e: Exception) {
+            null
+        } finally {
+            try { s.close() } catch (e: Exception) { }
+        }
+    }
+
     data class PingResult(val min: Long, val avg: Long, val max: Long, val sent: Int, val lost: Int)
 
     /** قياس زمن اتصال TCP (لا يغيّر الاتصال، قياس فقط). يُستدعى من خيط خلفي. */
