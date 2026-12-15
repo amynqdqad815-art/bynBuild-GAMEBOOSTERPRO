@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
@@ -78,10 +79,10 @@ class MainActivity : AppCompatActivity() {
         click(R.id.btnMenu) { startActivity(Intent(this, GamesActivity::class.java)) }
         click(R.id.btnSettings) { startActivity(Intent(this, SettingsActivity::class.java)) }
         click(R.id.btnViewAll) { startActivity(Intent(this, GamesActivity::class.java)) }
-        click(R.id.boostButton) { doBoost() }
-        click(R.id.readyBoost) { doBoost() }
+        click(R.id.boostButton) { requestBoost() }
+        click(R.id.readyBoost) { requestBoost() }
 
-        click(R.id.tileBoost) { doBoost() }
+        click(R.id.tileBoost) { requestBoost() }
         click(R.id.tileLag) {
             Toast.makeText(this, R.string.testing, Toast.LENGTH_SHORT).show()
             lastPing = 0L
@@ -94,7 +95,7 @@ class MainActivity : AppCompatActivity() {
         click(R.id.tileNet) { startActivity(Intent(this, NetworkActivity::class.java)) }
 
         click(R.id.toolDnd) { toggleDnd() }
-        click(R.id.toolClean) { doBoost() }
+        click(R.id.toolClean) { requestBoost() }
         click(R.id.toolVpn) { startActivity(Intent(this, VpnActivity::class.java)) }
         click(R.id.toolOverlay) { toggleOverlay() }
         click(R.id.toolSettings) { startActivity(Intent(this, SettingsActivity::class.java)) }
@@ -125,10 +126,100 @@ class MainActivity : AppCompatActivity() {
             onSuccess = {
                 runOnUiThread {
                     AdsManager.loadInterstitial()
-                    AdsManager.showBanner(this, bannerContainer) { }
+                    AdsManager.showBanner(this, bannerContainer) { msg ->
+                        runOnUiThread { Toast.makeText(this, "Ads: $msg", Toast.LENGTH_LONG).show() }
+                    }
                 }
             },
-            onError = { }
+            onError = { msg ->
+                runOnUiThread { Toast.makeText(this, "Ads init: $msg", Toast.LENGTH_LONG).show() }
+            }
+        )
+
+        if (intent.getBooleanExtra("boost", false)) {
+            intent.removeExtra("boost")
+            handler.postDelayed({ requestBoost() }, 400)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra("boost", false)) {
+            intent.removeExtra("boost")
+            handler.postDelayed({ requestBoost() }, 400)
+        }
+    }
+
+    // ===== بوابة الإعلان قبل Boost =====
+    private fun isUnlocked() =
+        System.currentTimeMillis() < Prefs.of(this).getLong("unlockUntil", 0L)
+
+    private fun updateStatus() {
+        if (boosting) return
+        val left = Prefs.of(this).getLong("unlockUntil", 0L) - System.currentTimeMillis()
+        if (left > 0) {
+            statusText.text = getString(R.string.unlocked_fmt, (left / 60000L).toInt() + 1)
+        } else {
+            statusText.setText(R.string.status_ready)
+        }
+    }
+
+    private fun requestBoost() {
+        if (boosting) return
+        if (isUnlocked()) {
+            doBoost()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.ad_gate_title)
+            .setMessage(getString(R.string.ad_gate_msg, AdsManager.UNLOCK_MINUTES))
+            .setPositiveButton(R.string.ad_gate_watch) { _, _ -> watchAd() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun watchAd() {
+        if (!AdsManager.isInitialized) {
+            Toast.makeText(this, R.string.ad_failed_free, Toast.LENGTH_LONG).show()
+            doBoost()
+            return
+        }
+        Toast.makeText(this, R.string.ad_loading, Toast.LENGTH_SHORT).show()
+        var rewarded = false
+        AdsManager.loadRewarded(
+            onLoaded = {
+                runOnUiThread {
+                    AdsManager.showRewarded(
+                        this,
+                        onReward = {
+                            rewarded = true
+                            Prefs.of(this).edit().putLong(
+                                "unlockUntil",
+                                System.currentTimeMillis() + AdsManager.UNLOCK_MINUTES * 60_000L
+                            ).apply()
+                            runOnUiThread { handler.postDelayed({ doBoost() }, 400) }
+                        },
+                        onClose = {
+                            if (!rewarded) runOnUiThread {
+                                Toast.makeText(this, R.string.ad_incomplete, Toast.LENGTH_LONG).show()
+                            }
+                        },
+                        onError = {
+                            runOnUiThread {
+                                Toast.makeText(this, R.string.ad_failed_free, Toast.LENGTH_LONG).show()
+                                doBoost()
+                            }
+                        }
+                    )
+                }
+            },
+            onError = {
+                runOnUiThread {
+                    Toast.makeText(this, R.string.ad_failed_free, Toast.LENGTH_LONG).show()
+                    doBoost()
+                }
+            }
         )
     }
 
@@ -141,6 +232,7 @@ class MainActivity : AppCompatActivity() {
         fps.start()
         handler.post(tick)
         buildGames()
+        updateStatus()
         updateModes()
         updateToolStates()
     }
@@ -272,10 +364,6 @@ class MainActivity : AppCompatActivity() {
                     SystemMonitor.fmt(r.freed), r.scanned, r.cleaned
                 )
                 refresh()
-                val p = Prefs.of(this)
-                val n = p.getInt("boostCount", 0) + 1
-                p.edit().putInt("boostCount", n).apply()
-                if (n % 3 == 0) AdsManager.showInterstitial(this)
             }
         }.start()
     }

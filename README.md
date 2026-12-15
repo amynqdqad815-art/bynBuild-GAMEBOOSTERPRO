@@ -25,7 +25,10 @@
 
 ## Unity Ads
 Game ID 800532520 | Rewarded BP_Rewarded_Android | Interstitial BP_Interstitial_Android | Banner BP_Banner_Android
-- Banner في الرئيسية، Interstitial كل 3 عمليات Boost، Rewarded في الإعدادات.
+- Banner ثابت أسفل الرئيسية.
+- Rewarded إلزامي قبل Boost: يطلب من المستخدم مشاهدة إعلان، ثم يبقى Boost مفتوحاً UNLOCK_MINUTES (10) دقائق (يتغير من AdsManager.kt).
+- عند فشل تحميل الإعلان يعمل Boost مباشرة حتى لا يتعطل التطبيق.
+- زر Boost في النافذة العائمة يفتح التطبيق إن كان مقفلاً.
 - TEST_MODE = true في AdsManager.kt
 
 ## Checklist قبل الإطلاق

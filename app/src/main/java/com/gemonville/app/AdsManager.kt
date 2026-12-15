@@ -31,6 +31,9 @@ object AdsManager {
     // اجعلها false قبل النشر الرسمي
     const val TEST_MODE = true
 
+    // مدة بقاء التسريع مفتوحاً بعد مشاهدة إعلان المكافأة (بالدقائق)
+    const val UNLOCK_MINUTES = 10
+
     @Volatile var isInitialized = false
         private set
 

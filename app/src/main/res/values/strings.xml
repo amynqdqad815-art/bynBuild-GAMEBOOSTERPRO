@@ -128,4 +128,12 @@
     <string name="vpn_open">Open system VPN settings</string>
     <string name="vpn_note">This app does not include a VPN server and does not change your connection. Use your own VPN app, then measure ping here to compare with and without it.</string>
     <string name="vpn_ping_fmt">Ping: %1$d ms</string>
+    <string name="ad_gate_title">Watch an ad to boost</string>
+    <string name="ad_gate_msg">To run Boost, watch a short ad first. After that, Boost stays unlocked for %1$d minutes.</string>
+    <string name="ad_gate_watch">Watch ad</string>
+    <string name="ad_loading">Loading ad…</string>
+    <string name="ad_failed_free">Ad could not be loaded, running Boost now</string>
+    <string name="ad_incomplete">The ad was not completed. Watch it fully to unlock Boost.</string>
+    <string name="unlocked_fmt">Boost unlocked for %1$d more min</string>
+    <string name="overlay_need_ad">Open the app and watch a short ad first</string>
 </resources>

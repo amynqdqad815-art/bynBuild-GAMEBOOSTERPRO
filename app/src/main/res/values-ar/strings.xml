@@ -128,4 +128,12 @@
     <string name="vpn_open">فتح إعدادات VPN في النظام</string>
     <string name="vpn_note">هذا التطبيق لا يتضمن خادم VPN ولا يغيّر اتصالك. استعمل تطبيق VPN الخاص بك، ثم قِس الـ Ping هنا للمقارنة مع VPN وبدونه.</string>
     <string name="vpn_ping_fmt">Ping: %1$d ms</string>
+    <string name="ad_gate_title">شاهد إعلاناً لتشغيل التسريع</string>
+    <string name="ad_gate_msg">لتشغيل Boost شاهد إعلاناً قصيراً أولاً. بعدها يبقى التسريع مفتوحاً لمدة %1$d دقائق.</string>
+    <string name="ad_gate_watch">شاهد الإعلان</string>
+    <string name="ad_loading">جارٍ تحميل الإعلان…</string>
+    <string name="ad_failed_free">تعذر تحميل الإعلان، سيتم تشغيل التسريع الآن</string>
+    <string name="ad_incomplete">لم يكتمل الإعلان. شاهده كاملاً لفتح التسريع.</string>
+    <string name="unlocked_fmt">التسريع مفتوح لمدة %1$d دقيقة أخرى</string>
+    <string name="overlay_need_ad">افتح التطبيق وشاهد إعلاناً قصيراً أولاً</string>
 </resources>

@@ -214,6 +214,15 @@ class OverlayService : Service() {
 
     private fun doBoost(btn: TextView) {
         if (boosting) return
+        if (System.currentTimeMillis() >= Prefs.of(this).getLong("unlockUntil", 0L)) {
+            Toast.makeText(this, R.string.overlay_need_ad, Toast.LENGTH_LONG).show()
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra("boost", true)
+            )
+            return
+        }
         boosting = true
         btn.alpha = 0.5f
         val app = applicationContext
