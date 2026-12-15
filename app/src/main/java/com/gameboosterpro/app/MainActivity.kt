@@ -6,6 +6,8 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.text.format.Formatter
 import android.view.Gravity
 import android.widget.FrameLayout
@@ -28,8 +30,59 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adsManager: UnityAdsManager
     private val games = mutableListOf<ApplicationInfo>()
 
+    private var mainUiOpened = false
+    private val startupHandler = Handler(Looper.getMainLooper())
+    private val startupTimeout = Runnable {
+        if (::adsManager.isInitialized) adsManager.cancelStartupInterstitial()
+        openMainUi()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        showStartupScreen()
+        adsManager = UnityAdsManager(this) { message ->
+            runOnUiThread {
+                if (::adStatus.isInitialized) adStatus.text = "الإعلانات: $message"
+            }
+        }
+        if (savedInstanceState == null) {
+            // Open normally if the ad network does not respond within ten seconds.
+            startupHandler.postDelayed(startupTimeout, 10_000L)
+            adsManager.showStartupInterstitial(this) { openMainUi() }
+            adsManager.initialize()
+        } else {
+            openMainUi()
+        }
+    }
+
+    private fun showStartupScreen() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(32, 32, 32, 32)
+            setBackgroundColor(android.graphics.Color.rgb(5, 8, 6))
+        }
+        root.addView(TextView(this).apply {
+            text = "GAMEBOOSTERPRO"
+            textSize = 28f
+            setTextColor(android.graphics.Color.rgb(75, 235, 45))
+            gravity = Gravity.CENTER
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        })
+        root.addView(TextView(this).apply {
+            text = "جاري تجهيز التطبيق..."
+            textSize = 16f
+            setTextColor(android.graphics.Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, 18, 0, 0)
+        })
+        setContentView(root)
+    }
+
+    private fun openMainUi() {
+        if (mainUiOpened || isFinishing || isDestroyed) return
+        mainUiOpened = true
+        startupHandler.removeCallbacks(startupTimeout)
         setContentView(R.layout.activity_main)
 
         deviceInfo = findViewById(R.id.deviceInfo)
@@ -46,16 +99,6 @@ class MainActivity : AppCompatActivity() {
         refreshMemory()
         loadLaunchableApps()
 
-        // Create the ads manager before connecting the buttons to avoid a startup race.
-        adsManager = UnityAdsManager(this) { message ->
-            runOnUiThread {
-                adStatus.text = "الإعلانات: $message"
-                if (message.contains("تم الاتصال بنجاح") && bannerContainer.childCount == 0) {
-                    adsManager.createBanner(this)?.let { bannerContainer.addView(it) }
-                }
-            }
-        }
-
         findViewById<MaterialButton>(R.id.boostButton).setOnClickListener { runSafeBoost() }
         findViewById<MaterialButton>(R.id.rewardedButton).setOnClickListener {
             adsManager.showRewarded(this) {
@@ -65,8 +108,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.interstitialButton).setOnClickListener {
             adsManager.showInterstitial(this)
         }
-
-        adsManager.initialize()
     }
 
     private fun refreshMemory() {
@@ -135,6 +176,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        startupHandler.removeCallbacks(startupTimeout)
         if (::adsManager.isInitialized) adsManager.destroy()
         super.onDestroy()
     }
