@@ -109,8 +109,6 @@
     <string name="tool_dnd_sub">أثناء اللعب</string>
     <string name="tool_clean">تنظيف سريع</string>
     <string name="tool_clean_sub">إغلاق الخلفية</string>
-    <string name="tool_vpn">VPN</string>
-    <string name="tool_vpn_sub">الحالة والإعدادات</string>
     <string name="tool_overlay">النافذة العائمة</string>
     <string name="tool_overlay_sub">RAM + Boost</string>
     <string name="tool_adv">الإعدادات</string>
@@ -122,12 +120,6 @@
     <string name="boost_now">BOOST NOW</string>
     <string name="temp_toast_fmt">حرارة البطارية: %1$.1f°C</string>
     <string name="dnd_need">فعّل صلاحية عدم الإزعاج لهذا التطبيق ثم أعد المحاولة</string>
-    <string name="vpn_title">VPN</string>
-    <string name="vpn_status_on">VPN متصل</string>
-    <string name="vpn_status_off">VPN غير متصل</string>
-    <string name="vpn_open">فتح إعدادات VPN في النظام</string>
-    <string name="vpn_note">هذا التطبيق لا يتضمن خادم VPN ولا يغيّر اتصالك. استعمل تطبيق VPN الخاص بك، ثم قِس الـ Ping هنا للمقارنة مع VPN وبدونه.</string>
-    <string name="vpn_ping_fmt">Ping: %1$d ms</string>
     <string name="ad_gate_title">شاهد إعلاناً لتشغيل التسريع</string>
     <string name="ad_gate_msg">لتشغيل Boost شاهد إعلاناً قصيراً أولاً. بعدها يبقى التسريع مفتوحاً لمدة %1$d دقائق.</string>
     <string name="ad_gate_watch">شاهد الإعلان</string>

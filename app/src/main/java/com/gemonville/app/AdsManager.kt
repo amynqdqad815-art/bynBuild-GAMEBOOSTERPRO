@@ -29,7 +29,7 @@ object AdsManager {
     const val BANNER_ID = "BP_Banner_Android"
 
     // اجعلها false قبل النشر الرسمي
-    const val TEST_MODE = true
+    const val TEST_MODE = false
 
     // مدة بقاء التسريع مفتوحاً بعد مشاهدة إعلان المكافأة (بالدقائق)
     const val UNLOCK_MINUTES = 10

@@ -52,7 +52,6 @@ class MainActivity : AppCompatActivity() {
     private val gamesTitle by lazy { findViewById<TextView>(R.id.gamesTitle) }
     private val gamesRow by lazy { findViewById<LinearLayout>(R.id.gamesRow) }
     private val dndState by lazy { findViewById<TextView>(R.id.dndState) }
-    private val vpnState by lazy { findViewById<TextView>(R.id.vpnState) }
     private val overlayState by lazy { findViewById<TextView>(R.id.overlayState) }
     private val reportCard by lazy { findViewById<View>(R.id.reportCard) }
     private val reportText by lazy { findViewById<TextView>(R.id.reportText) }
@@ -96,7 +95,6 @@ class MainActivity : AppCompatActivity() {
 
         click(R.id.toolDnd) { toggleDnd() }
         click(R.id.toolClean) { requestBoost() }
-        click(R.id.toolVpn) { startActivity(Intent(this, VpnActivity::class.java)) }
         click(R.id.toolOverlay) { toggleOverlay() }
         click(R.id.toolSettings) { startActivity(Intent(this, SettingsActivity::class.java)) }
 
@@ -404,7 +402,6 @@ class MainActivity : AppCompatActivity() {
             nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
         dndState.setText(if (dndOn) R.string.state_on else R.string.state_off)
         overlayState.setText(if (OverlayService.running) R.string.state_on else R.string.state_off)
-        vpnState.setText(if (VpnActivity.isVpnActive(this)) R.string.state_on else R.string.state_off)
     }
 
     private fun updateModes() {

@@ -109,8 +109,6 @@
     <string name="tool_dnd_sub">While gaming</string>
     <string name="tool_clean">Quick clean</string>
     <string name="tool_clean_sub">Close background</string>
-    <string name="tool_vpn">VPN</string>
-    <string name="tool_vpn_sub">Status and settings</string>
     <string name="tool_overlay">Floating monitor</string>
     <string name="tool_overlay_sub">RAM + Boost</string>
     <string name="tool_adv">Settings</string>
@@ -122,12 +120,6 @@
     <string name="boost_now">BOOST NOW</string>
     <string name="temp_toast_fmt">Battery temperature: %1$.1f°C</string>
     <string name="dnd_need">Allow Do Not Disturb access for this app, then try again</string>
-    <string name="vpn_title">VPN</string>
-    <string name="vpn_status_on">VPN connected</string>
-    <string name="vpn_status_off">VPN not connected</string>
-    <string name="vpn_open">Open system VPN settings</string>
-    <string name="vpn_note">This app does not include a VPN server and does not change your connection. Use your own VPN app, then measure ping here to compare with and without it.</string>
-    <string name="vpn_ping_fmt">Ping: %1$d ms</string>
     <string name="ad_gate_title">Watch an ad to boost</string>
     <string name="ad_gate_msg">To run Boost, watch a short ad first. After that, Boost stays unlocked for %1$d minutes.</string>
     <string name="ad_gate_watch">Watch ad</string>

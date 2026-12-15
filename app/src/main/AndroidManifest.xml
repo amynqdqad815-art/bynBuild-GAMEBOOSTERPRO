@@ -42,7 +42,6 @@
         <activity android:name=".GamesActivity" android:exported="false" />
         <activity android:name=".NetworkActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
-        <activity android:name=".VpnActivity" android:exported="false" />
 
         <service
             android:name=".OverlayService"
