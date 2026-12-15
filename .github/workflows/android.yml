@@ -18,25 +18,31 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # GitHub-hosted Ubuntu runners already include the Android SDK.
-      # Avoid setup-android here: older cached workflows were requesting the removed 'tools' package.
+      # Android SDK is preinstalled on GitHub-hosted Ubuntu runners.
       - name: Verify Android SDK
         run: |
-          echo "Using preinstalled Android SDK at: $ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME"
           test -n "$ANDROID_HOME"
           test -d "$ANDROID_HOME"
 
-      - name: Setup Gradle
+      # Android Gradle Plugin 8.7.3 requires Gradle 8.9 or newer.
+      - name: Install Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+          cache-disabled: true
+
+      - name: Verify Gradle version
+        run: |
+          gradle --version
+          gradle --version | grep -q 'Gradle 8.9'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+        run: gradle --no-daemon assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GAMEBOOSTERPRO
+          name: GAMEBOOSTERPRO-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
