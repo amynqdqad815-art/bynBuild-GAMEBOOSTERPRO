@@ -2,9 +2,7 @@ name: Build GAMEBOOSTERPRO APK
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -13,10 +11,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: GAMEBOOSTERPRO
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,29 +21,57 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Verify Android SDK
+      # Supports both layouts: project files at repository root,
+      # or inside a GAMEBOOSTERPRO/ subfolder.
+      - name: Detect Android project directory
+        shell: bash
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          test -n "$ANDROID_HOME"
-          test -d "$ANDROID_HOME"
+          if [ -f "settings.gradle" ] && [ -f "app/build.gradle" ]; then
+            PROJECT_DIR="."
+          elif [ -f "GAMEBOOSTERPRO/settings.gradle" ] && [ -f "GAMEBOOSTERPRO/app/build.gradle" ]; then
+            PROJECT_DIR="GAMEBOOSTERPRO"
+          else
+            echo "ERROR: Could not find settings.gradle and app/build.gradle."
+            echo "Repository contents:"
+            ls -la
+            find . -maxdepth 3 \( -name settings.gradle -o -name build.gradle \) -print
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Android project directory: $PROJECT_DIR"
+
+      - name: Verify Android SDK
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-not set}"
+          if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then
+            echo "ERROR: Android SDK was not found on this runner."
+            exit 1
+          fi
+          echo "Android SDK directory exists."
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Verify build tools
+      - name: Verify build files
+        shell: bash
         run: |
+          cd "$PROJECT_DIR"
           gradle --version
           test -f settings.gradle
           test -f app/build.gradle
 
       - name: Build Debug APK
-        run: gradle --no-daemon assembleDebug --stacktrace
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+          gradle --no-daemon assembleDebug --stacktrace
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: GAMEBOOSTERPRO-APK
-          path: GAMEBOOSTERPRO/app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
