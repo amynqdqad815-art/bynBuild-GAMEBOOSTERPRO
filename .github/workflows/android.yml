@@ -21,57 +21,62 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Supports both layouts: project files at repository root,
-      # or inside a GAMEBOOSTERPRO/ subfolder.
-      - name: Detect Android project directory
+      - name: Locate Android project
         shell: bash
         run: |
-          if [ -f "settings.gradle" ] && [ -f "app/build.gradle" ]; then
-            PROJECT_DIR="."
-          elif [ -f "GAMEBOOSTERPRO/settings.gradle" ] && [ -f "GAMEBOOSTERPRO/app/build.gradle" ]; then
-            PROJECT_DIR="GAMEBOOSTERPRO"
+          if [[ -f settings.gradle && -f app/build.gradle ]]; then
+            PROJECT_DIR="$GITHUB_WORKSPACE"
+          elif [[ -f GAMEBOOSTERPRO/settings.gradle && -f GAMEBOOSTERPRO/app/build.gradle ]]; then
+            PROJECT_DIR="$GITHUB_WORKSPACE/GAMEBOOSTERPRO"
           else
-            echo "ERROR: Could not find settings.gradle and app/build.gradle."
-            echo "Repository contents:"
+            echo "ERROR: Android project files not found."
+            echo "Repository root:"
             ls -la
-            find . -maxdepth 3 \( -name settings.gradle -o -name build.gradle \) -print
+            find . -maxdepth 4 \( -name settings.gradle -o -name build.gradle \) -print
             exit 1
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Android project directory: $PROJECT_DIR"
+          echo "Using Android project: $PROJECT_DIR"
+
+      # Pin the Gradle version required by Android Gradle Plugin 8.7.3.
+      - name: Install Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+
+      - name: Verify Java and Gradle versions
+        shell: bash
+        run: |
+          java -version
+          gradle --version
+          GRADLE_VERSION="$(gradle --version | awk '/^Gradle / {print $2; exit}')"
+          if [[ "$GRADLE_VERSION" != "8.9" ]]; then
+            echo "ERROR: Expected Gradle 8.9 but got $GRADLE_VERSION"
+            exit 1
+          fi
 
       - name: Verify Android SDK
         shell: bash
         run: |
           echo "ANDROID_HOME=${ANDROID_HOME:-not set}"
-          if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-not set}"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$SDK_DIR" || ! -d "$SDK_DIR" ]]; then
             echo "ERROR: Android SDK was not found on this runner."
             exit 1
           fi
-          echo "Android SDK directory exists."
-
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Verify build files
-        shell: bash
-        run: |
-          cd "$PROJECT_DIR"
-          gradle --version
-          test -f settings.gradle
-          test -f app/build.gradle
+          echo "Android SDK found at $SDK_DIR"
 
       - name: Build Debug APK
         shell: bash
         run: |
           cd "$PROJECT_DIR"
-          gradle --no-daemon assembleDebug --stacktrace
+          gradle --no-daemon --stacktrace assembleDebug
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: GAMEBOOSTERPRO-APK
-          path: '**/app/build/outputs/apk/debug/*.apk'
+          path: '**/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
