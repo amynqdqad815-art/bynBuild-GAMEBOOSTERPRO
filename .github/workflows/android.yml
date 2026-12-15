@@ -1,15 +1,13 @@
-
 name: Build GAMEBOOSTERPRO APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -20,18 +18,26 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Android SDK is preinstalled on GitHub-hosted Ubuntu runners.
+      - name: Verify Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -n "$ANDROID_HOME"
+          test -d "$ANDROID_HOME"
+
+      # Android Gradle Plugin 8.7.3 requires Gradle 8.9 or newer.
       - name: Install Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
           cache-disabled: true
 
-      - name: Verify Gradle
+      - name: Verify Gradle version
         run: |
           gradle --version
-          gradle --version | grep -q "Gradle 8.9"
+          gradle --version | grep -q 'Gradle 8.9'
 
-      - name: Build debug APK
+      - name: Build Debug APK
         run: gradle --no-daemon assembleDebug --stacktrace
 
       - name: Upload APK
