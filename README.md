@@ -35,3 +35,6 @@ Game ID 800532520 | Rewarded BP_Rewarded_Android | Interstitial BP_Interstitial_
 - [ ] بناء Release موقّع
 - [ ] سياسة خصوصية تذكر الإعلانات
 - [ ] شرح استعمال SYSTEM_ALERT_WINDOW عند النشر
+
+## ملاحظة البناء
+المشروع يستعمل Android Gradle Plugin 8.3.2 (يعمل مع Gradle 8.4 وما فوق، ومنها 8.5 و8.7).
