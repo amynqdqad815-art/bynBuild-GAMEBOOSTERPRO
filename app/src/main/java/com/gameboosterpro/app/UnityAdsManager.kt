@@ -1,0 +1,162 @@
+package com.gameboosterpro.app
+
+import android.app.Activity
+import android.content.Context
+import android.util.Log
+import com.unity3d.ads.IUnityAdsInitializationListener
+import com.unity3d.ads.IUnityAdsLoadListener
+import com.unity3d.ads.IUnityAdsShowListener
+import com.unity3d.ads.UnityAds
+import com.unity3d.ads.UnityAdsShowOptions
+import com.unity3d.services.banners.BannerErrorInfo
+import com.unity3d.services.banners.BannerView
+import com.unity3d.services.banners.UnityBannerSize
+
+class UnityAdsManager(context: Context, private val callback: (String) -> Unit) {
+    private val appContext = context.applicationContext
+    private var initialized = false
+    private var bannerView: BannerView? = null
+
+    companion object {
+        private const val TAG = "UnityAdsManager"
+        private const val GAME_ID = "800532520"
+        private const val TEST_MODE = true
+        private const val REWARDED = "BP_Rewarded_Android"
+        private const val INTERSTITIAL = "BP_Interstitial_Android"
+        private const val BANNER = "BP_Banner_Android"
+    }
+
+    fun initialize() {
+        UnityAds.initialize(appContext, GAME_ID, TEST_MODE, object : IUnityAdsInitializationListener {
+            override fun onInitializationComplete() {
+                initialized = true
+                callback("تم الاتصال بنجاح (وضع الاختبار)")
+                loadInterstitial()
+                loadRewarded()
+            }
+
+            override fun onInitializationFailed(error: UnityAds.UnityAdsInitializationError, message: String) {
+                callback("فشل التهيئة: $message")
+                Log.e(TAG, "Initialization failed: $error $message")
+            }
+        })
+    }
+
+    private fun loadInterstitial() {
+        UnityAds.load(INTERSTITIAL, object : IUnityAdsLoadListener {
+            override fun onUnityAdsAdLoaded(placementId: String) {
+                Log.d(TAG, "Interstitial loaded")
+            }
+
+            override fun onUnityAdsFailedToLoad(
+                placementId: String,
+                error: UnityAds.UnityAdsLoadError,
+                message: String
+            ) {
+                Log.e(TAG, "Interstitial load failed: $message")
+            }
+        })
+    }
+
+    private fun loadRewarded() {
+        UnityAds.load(REWARDED, object : IUnityAdsLoadListener {
+            override fun onUnityAdsAdLoaded(placementId: String) {
+                Log.d(TAG, "Rewarded loaded")
+            }
+
+            override fun onUnityAdsFailedToLoad(
+                placementId: String,
+                error: UnityAds.UnityAdsLoadError,
+                message: String
+            ) {
+                Log.e(TAG, "Rewarded load failed: $message")
+            }
+        })
+    }
+
+    fun showInterstitial(activity: Activity) {
+        if (!initialized || UnityAds.getPlacementState(INTERSTITIAL) != UnityAds.PlacementState.READY) {
+            callback("الإعلان البيني غير جاهز حالياً")
+            if (initialized) loadInterstitial()
+            return
+        }
+        UnityAds.show(activity, INTERSTITIAL, UnityAdsShowOptions(), object : IUnityAdsShowListener {
+            override fun onUnityAdsShowFailure(
+                placementId: String,
+                error: UnityAds.UnityAdsShowError,
+                message: String
+            ) {
+                callback("تعذر عرض الإعلان")
+                loadInterstitial()
+            }
+
+            override fun onUnityAdsShowStart(placementId: String) { callback("الإعلان يعمل") }
+            override fun onUnityAdsShowClick(placementId: String) = Unit
+
+            override fun onUnityAdsShowComplete(
+                placementId: String,
+                state: UnityAds.UnityAdsShowCompletionState
+            ) {
+                callback("انتهى الإعلان")
+                loadInterstitial()
+            }
+        })
+    }
+
+    fun showRewarded(activity: Activity, onReward: (() -> Unit)? = null) {
+        if (!initialized || UnityAds.getPlacementState(REWARDED) != UnityAds.PlacementState.READY) {
+            callback("إعلان المكافأة غير جاهز حالياً")
+            if (initialized) loadRewarded()
+            return
+        }
+        UnityAds.show(activity, REWARDED, UnityAdsShowOptions(), object : IUnityAdsShowListener {
+            override fun onUnityAdsShowFailure(
+                placementId: String,
+                error: UnityAds.UnityAdsShowError,
+                message: String
+            ) {
+                callback("تعذر عرض إعلان المكافأة")
+                loadRewarded()
+            }
+
+            override fun onUnityAdsShowStart(placementId: String) { callback("إعلان المكافأة يعمل") }
+            override fun onUnityAdsShowClick(placementId: String) = Unit
+
+            override fun onUnityAdsShowComplete(
+                placementId: String,
+                state: UnityAds.UnityAdsShowCompletionState
+            ) {
+                if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) onReward?.invoke()
+                callback(if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) "تم إكمال المكافأة" else "لم تكتمل المشاهدة")
+                loadRewarded()
+            }
+        })
+    }
+
+    fun createBanner(activity: Activity): BannerView? {
+        if (!initialized) return null
+        val banner = BannerView(activity, BANNER, UnityBannerSize(320, 50))
+        banner.setListener(object : BannerView.IListener {
+            override fun onBannerLoaded(bannerAdView: BannerView) {
+                callback("تم تحميل Banner")
+            }
+
+            override fun onBannerShown(bannerAdView: BannerView) = Unit
+            override fun onBannerClick(bannerAdView: BannerView) = Unit
+
+            override fun onBannerFailedToLoad(bannerAdView: BannerView, errorInfo: BannerErrorInfo) {
+                Log.e(TAG, "Banner failed: ${errorInfo.errorMessage}")
+            }
+
+            override fun onBannerLeftApplication(bannerView: BannerView) = Unit
+        })
+        banner.load()
+        bannerView = banner
+        return banner
+    }
+
+    fun destroy() {
+        bannerView?.destroy()
+        bannerView = null
+    }
+}
