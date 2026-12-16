@@ -213,9 +213,9 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
             },
-            onError = {
+            onError = { msg ->
                 runOnUiThread {
-                    Toast.makeText(this, R.string.ad_failed_free, Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, getString(R.string.ad_failed_free) + "\n" + msg, Toast.LENGTH_LONG).show()
                     doBoost()
                 }
             }
