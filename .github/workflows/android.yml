@@ -17,16 +17,24 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # الكاش معطّل لتجنب حالات تلف مخزن Gradle عند أعطال خدمة الكاش
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
+          cache-disabled: true
 
       - name: Build debug APK
+        env:
+          GRADLE_OPTS: -Dorg.gradle.internal.http.connectionTimeout=120000 -Dorg.gradle.internal.http.socketTimeout=120000
         run: |
-          for i in 1 2 3; do
-            gradle assembleDebug --stacktrace && exit 0
-            echo "Build failed (attempt $i), retrying in 30s..."
-            sleep 30
+          for i in 1 2 3 4; do
+            echo "=== Build attempt $i ==="
+            if gradle assembleDebug --stacktrace --no-daemon --refresh-dependencies; then
+              exit 0
+            fi
+            echo "Build failed, clearing Gradle dependency cache and retrying in 45s..."
+            rm -rf ~/.gradle/caches/modules-2 ~/.gradle/caches/8.7/generated-gradle-jars
+            sleep 45
           done
           exit 1
 
