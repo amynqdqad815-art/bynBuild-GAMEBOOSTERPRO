@@ -6,5 +6,6 @@
     <color name="gbp_text">#E6FFE6</color>
     <color name="gbp_sub">#8FA88F</color>
     <color name="gbp_neon">#39FF14</color>
+    <color name="gbp_accent_soft">#3339FF14</color>
     <color name="gbp_on_neon">#000000</color>
 </resources>

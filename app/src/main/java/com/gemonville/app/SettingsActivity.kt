@@ -25,7 +25,7 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
         val swDark = findViewById<SwitchMaterial>(R.id.swDark)
-        swDark.isChecked = p.getBoolean("dark", true)
+        swDark.isChecked = p.getBoolean("dark", false)
         swDark.setOnCheckedChangeListener { _, c ->
             p.edit().putBoolean("dark", c).apply()
             AppCompatDelegate.setDefaultNightMode(

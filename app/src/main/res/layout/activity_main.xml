@@ -127,9 +127,9 @@
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
 
-                    <ImageView android:layout_width="38dp" android:layout_height="38dp" android:importantForAccessibility="no" android:src="@drawable/ic_rocket" />
-                    <TextView android:id="@+id/boostText" style="@style/GbpText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/boost_title" android:textSize="15sp" android:textStyle="bold" />
-                    <TextView style="@style/GbpSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/boost_hint" android:textSize="10sp" />
+                    <ImageView android:layout_width="38dp" android:layout_height="38dp" android:importantForAccessibility="no" android:src="@drawable/ic_rocket" android:tint="@color/gbp_on_neon" />
+                    <TextView android:id="@+id/boostText" style="@style/GbpText" android:textColor="@color/gbp_on_neon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/boost_title" android:textSize="15sp" android:textStyle="bold" />
+                    <TextView style="@style/GbpSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/boost_hint" android:textColor="@color/gbp_on_neon" android:textSize="10sp" />
                 </LinearLayout>
             </FrameLayout>
 
