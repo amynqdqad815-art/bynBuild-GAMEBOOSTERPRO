@@ -1,4 +1,4 @@
-# Game Booster Pro (+ Unity Ads)
+# Game Booster Pro (+ Google AdMob)
 
 مشروع جديد كامل (Kotlin + XML). ارفعه كمستودع جديد، أو احذف محتوى المستودع القديم قبل نسخه
 حتى لا تتداخل الملفات.
@@ -19,18 +19,19 @@
 - FPS الألعاب الأخرى غير متاح لتطبيق عادي؛ يُعرض FPS واجهة التطبيق ومعدل تحديث الشاشة.
 - لا يوجد تحسين CPU/GPU، ولا تقليل Ping.
 
-## Unity Ads
-Game ID 800532520 | Rewarded BP_Rewarded_Android | Interstitial BP_Interstitial_Android | Banner BP_Banner_Android
-- Banner ثابت أسفل الرئيسية.
-- Rewarded إلزامي قبل Boost: يطلب من المستخدم مشاهدة إعلان، ثم يبقى Boost مفتوحاً UNLOCK_MINUTES (10) دقائق (يتغير من AdsManager.kt).
-- عند فشل تحميل الإعلان يعمل Boost مباشرة حتى لا يتعطل التطبيق.
-- زر Boost في النافذة العائمة يفتح التطبيق إن كان مقفلاً.
-- TEST_MODE = false (إعلانات حقيقية) في AdsManager.kt
+## Google AdMob
+- App ID: ca-app-pub-6422406501399320~6801090218
+- Banner: ca-app-pub-6422406501399320/4174926875 | Interstitial: .../3654897171 | Rewarded: .../5703630962
+- SDK: play-services-ads 23.6.0 (الإصدارات 24.1+ تتطلب Kotlin 2.1+)
+- Banner ثابت أسفل الرئيسية. Rewarded إلزامي قبل Boost ويبقى مفتوحاً UNLOCK_MINUTES (10) دقائق.
+- عند فشل تحميل الإعلان يعمل Boost مباشرة.
+- USE_TEST_ADS في AdsManager.kt: true للاختبار الآمن، false للإعلانات الحقيقية.
 
 ## Checklist قبل الإطلاق
-- [ ] TEST_MODE = false
+- [ ] USE_TEST_ADS = false
 - [ ] Advertising ID = Yes + Data Safety في Play Console
-- [ ] COPPA = No
+- [ ] رسالة الموافقة UMP إن كان لديك مستخدمون في أوروبا
+- [ ] ربط التطبيق بمتجر Google Play داخل AdMob
 - [ ] اختبار على جهاز حقيقي
 - [ ] بناء Release موقّع
 - [ ] سياسة خصوصية تذكر الإعلانات

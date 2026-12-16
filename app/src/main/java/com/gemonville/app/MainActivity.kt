@@ -124,6 +124,7 @@ class MainActivity : AppCompatActivity() {
             onSuccess = {
                 runOnUiThread {
                     AdsManager.loadInterstitial()
+                    AdsManager.loadRewarded()
                     AdsManager.showBanner(this, bannerContainer) { msg ->
                         runOnUiThread { Toast.makeText(this, "Ads: $msg", Toast.LENGTH_LONG).show() }
                     }
