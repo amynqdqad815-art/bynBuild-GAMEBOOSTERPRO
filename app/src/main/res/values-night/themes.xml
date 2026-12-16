@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Gbp" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/gbp_neon</item>
+        <item name="android:windowBackground">@color/gbp_bg</item>
+        <item name="android:statusBarColor">@color/gbp_bg</item>
+        <item name="android:navigationBarColor">@color/gbp_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

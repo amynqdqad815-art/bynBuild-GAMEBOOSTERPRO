@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gbp_bg">#050805</color>
+    <color name="gbp_card">#0E140E</color>
+    <color name="gbp_stroke">#1F3A1F</color>
+    <color name="gbp_text">#E6FFE6</color>
+    <color name="gbp_sub">#8FA88F</color>
+    <color name="gbp_neon">#39FF14</color>
+    <color name="gbp_accent_soft">#3339FF14</color>
+    <color name="gbp_on_neon">#000000</color>
+</resources>
